@@ -168,6 +168,7 @@ Interactive review, typically Sunday or Monday. Runs when the user invokes it or
 - `DoneThat get_message` with `date=MONDAY`, `level="week"`, `format="text"` for hours/categories
 - `goalswon targets list -m $(date +%Y%m)` and `goalswon progress -f <MONDAY> -t <SUNDAY>` for streak/completion
 - Read `backlog.md` and `calibration.md`
+- Extra sources listed in the coaching notes
 
 **Discuss with user** (interactive, not a monologue):
 
