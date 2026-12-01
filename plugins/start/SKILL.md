@@ -78,7 +78,7 @@ If ambiguous between two categories, present the top two options through the hos
 - ALWAYS lowercase
 - NEVER use underscores except after the date prefix
 
-**Paper detection:** If the user mentions "paper", "submission", "deadline", or a venue name, suggest `research/` category and note in START.md that `/paper-collab` can set up the collaboration timeline.
+**Paper detection:** If the user mentions "paper", "submission", "deadline", or a venue name, suggest `research/` category.
 
 ### Step 5: Confirm
 
@@ -139,7 +139,6 @@ Append a timestamped entry to `START.md` in the project folder:
 
 **Suggested next steps:**
 
-- <e.g., "Run /paper-collab to set up collaboration timeline">
 - <e.g., "Check ~/Projects/research/related-project/ for related work">
 
 ---
@@ -160,7 +159,6 @@ Print a summary:
 - Project path (absolute)
 - Desktop name/ID and tmux session when prepared, or any setup limitation
 - "START.md written for the next session"
-- If paper project: "Run `/paper-collab` to set up collaboration timeline and calendar reminders"
 
 ## Important Rules
 
@@ -168,8 +166,3 @@ Print a summary:
 - **ALWAYS** search for existing projects before suggesting creation
 - **ALWAYS** append to START.md, never overwrite
 - Category routing heuristics live in category CLAUDE.md files; read them, don't hardcode fallback rules unless no CLAUDE.md exists
-
-## Integration with /paper-collab
-
-- **No overlap**: `/start` handles folder creation + metadata; `/paper-collab` handles collaboration workflow (timeline, calendar, Discord)
-- **Handoff**: `/start` suggests `/paper-collab` in START.md for research papers; it does NOT auto-invoke `/paper-collab`

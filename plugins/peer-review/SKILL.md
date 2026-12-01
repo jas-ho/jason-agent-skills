@@ -32,7 +32,7 @@ Requires the **paper-md** skill (conversion) and the **co-edit** skill (annotati
    Fill in only what Jason said and never pre-fill a field. When he changes the stance, add a new dated entry and keep the old ones. Parking or editing STATUS.md must never remove or summarise this section.
 4. **Apply it to every later step:**
    - If your harness is not under "May read content", do not read, grep, quote or summarise (yourself) the PDF, the paper Markdown, the review file, author responses or co-reviewers' reviews. Opening a file in Obsidian for Jason is fine.
-   - In that case use only `paper-md convert --no-excerpts`, the form template and the mechanical pre-paste check. That check is a script that prints counts and line numbers only, never text.
+   - In that case use only `python3 "<paper-md-skill-dir>/scripts/paper_md.py" convert PDF --no-excerpts` (resolve the directory from the loaded paper-md skill), the form template and the mechanical pre-paste check. That check is a script that prints counts and line numbers only, never text.
    - A step whose activity is not listed is skipped, not watered down.
    - While no stance is recorded, the same restrictive mode applies.
 
