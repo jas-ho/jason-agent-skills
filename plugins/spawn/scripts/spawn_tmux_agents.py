@@ -28,7 +28,7 @@ Manifest: a JSON array of task objects, each:
       "model":  "<model>",            # optional override (claude --model / codex -m / agy --model)
       "remote": false,                # claude/agy only: enable Remote Control (phone/web)
       "permission_mode": "auto",      # claude: default | acceptEdits | plan | auto; agy: auto | accept-edits | plan
-      "approval": "never",            # codex only: codex -a (never | on-request)
+      "approval": "never",            # codex only: never | on-request; required when delegated
       "sandbox": "workspace-write",   # codex only: codex -s (read-only | workspace-write)
       "mode":   "thinking" | "delegated"  # default "thinking"; see below
     }
@@ -316,6 +316,15 @@ def validate(tasks: list) -> list[str]:
         if not isinstance(run_mode, str) or run_mode not in MODES:
             errors.append(
                 f"{where}: 'mode' must be one of {tuple(MODES)}, got {run_mode!r}"
+            )
+        if (
+            agent == "codex"
+            and run_mode == "delegated"
+            and task.get("approval") in (None, "")
+        ):
+            errors.append(
+                f"{where}: delegated codex requires an explicit 'approval' policy "
+                "('never' for unattended work; 'on-request' may wait for approval)"
             )
         prompt = task.get("prompt")
         # agy remote must start promptless (see above); the user types the task
@@ -761,6 +770,46 @@ def pane_child_command(pane_pid: str) -> str | None:
     return ps.stdout.strip() or "unknown"
 
 
+def blocking_prompt(text: str) -> str | None:
+    """Recognize visible trust/permission menus, not mentions in ordinary output."""
+    # capture-pane normally omits ANSI; also accept styled fixture captures.
+    text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text).casefold()
+    flat = " ".join(text.split())
+    # Choices need a cursor or number; ordinary "Yes"/"No" prose is not a menu.
+    choices = re.search(
+        r"(?m)^[^\S\r\n]*(?:[❯›>][^\S\r\n]*(?:\d+[.)][^\S\r\n]+)?|"
+        r"\d+[.)][^\S\r\n]+)(?:yes|no|trust and continue)\b",
+        text,
+    )
+    # Match complete key instructions together on one line, not substrings
+    # such as "description" or "entered" elsewhere in the pane.
+    footer = any(
+        re.search(
+            r"\b(?:enter (?:to confirm|continue)\b.*\besc (?:to cancel|back)|"
+            r"esc to cancel\b.*\btab to amend)\b",
+            " ".join(line.split()),
+        )
+        for line in text.splitlines()
+    )
+    if not choices or not footer:
+        return None
+    if any(
+        phrase in flat
+        for phrase in (
+            "trust this folder",
+            "do you trust the contents of this directory",
+            "trust and continue",
+        )
+    ):
+        return "folder-trust"
+    if (
+        "do you want to proceed?" in flat
+        or "would you like to run the following command" in flat
+    ):
+        return "permission"
+    return None
+
+
 def check_status(entry: dict) -> str:
     result = tmux(
         "display-message",
@@ -776,14 +825,24 @@ def check_status(entry: dict) -> str:
     command, title, pane_pid = result.stdout.strip().split("|", 2)
     if entry["agent"] == "none":
         return f"shell ready ({command})"
-    text = tmux(
-        "capture-pane", "-p", "-t", entry["pane_id"], server=entry["server"]
-    ).stdout
-    # Failure marker first — a stale "Claude Code" pane title can outlive an
-    # exited process and would otherwise mask a launch failure as "up".
-    if "exited with status" in text:  # failure marker from build_command
-        return "agent failed at launch — window held open with the error, attach to inspect"
-    # Remote Control connects a few seconds after launch, past this ~2s check,
+    # A loading frame may precede a menu. Observe at most three times before
+    # accepting liveness; never advance a blocking menu automatically.
+    for attempt in range(3):
+        if attempt:
+            time.sleep(1)
+        capture = tmux(
+            "capture-pane", "-p", "-t", entry["pane_id"], server=entry["server"]
+        )
+        if capture.returncode != 0:
+            return "startup unverified (pane capture failed); attach to inspect"
+        text = capture.stdout
+        # A stale Claude title can outlive an exited process.
+        if "exited with status" in text:  # failure marker from build_command
+            return "agent failed at launch — window held open with the error, attach to inspect"
+        prompt = blocking_prompt(text)
+        if prompt:
+            return f"waiting at {prompt} prompt; attach and resolve before work can continue"
+    # Remote Control may connect after this bounded startup check,
     # so don't try to detect it here (a fixed-time scrape mostly reports "not
     # yet" even on success). Just note it was requested; the user confirms on
     # their phone / the pane's footer.
@@ -794,9 +853,6 @@ def check_status(entry: dict) -> str:
     )
     if "Claude Code" in title:
         return f"up (Claude Code){rc}"
-    # claude: "trust this folder"; codex: "Do you trust the contents of this directory"
-    if "trust this folder" in text or "Do you trust the contents" in text:
-        return "waiting at folder-trust prompt — attach and confirm before it can start"
     # The pane runs a bash wrapper, so pane_current_command shows the shell
     # even when the agent is alive underneath — look for a child process
     # (best-effort: confirms something launched, not that it is healthy).

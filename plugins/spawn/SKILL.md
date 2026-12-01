@@ -109,7 +109,9 @@ prompt per task, then call that script.
    ```
 
    (Also accepts the manifest on stdin via `-`.) The script prints a JSON
-   report with a per-window status check.
+   report with a per-window status check. After an initial two-second wait, each agent pane gets up to three captures about one second apart, stopping at the first recognised blocking menu. Blocking menus take precedence over a title or live process; a failed capture reports startup as unverified. Attach to resolve a reported prompt; the status check never approves it.
+
+   Recognition covers folder-trust and proceed/run-permission prompts matching the captured fixture layouts. Bypass-permissions acceptance, MCP approval, login/theme, Codex update/model migration, and agy/OMP menus are not recognised and can still report "up". Menus appearing after the bounded check can also be missed; this is not ongoing health monitoring.
 
 5. **Fire immediately** — no confirmation. Exception: "show me first" /
    "dry run" → print the composed prompt(s) plus resolved agent/dir per task
@@ -220,7 +222,7 @@ current working directory, `branch` `false`, `resume`/`model` unset (CLI picks
 its default model), `remote` `false`, `mode` `"thinking"`, `permission_mode`
 unset (claude: `default`, `acceptEdits`, `plan` or `auto`; agy: `auto`,
 `accept-edits` or `plan`; set it only when carrying a known mode over, as
-session-teleport does, or for a delegated agy run, which needs `auto`). `approval` and `sandbox` are unset by default (Codex only: `-a never | on-request`, `-s read-only | workspace-write`). Choose the host and complete acceptance requirements before launching:
+session-teleport does, or for a delegated agy run, which needs `auto`). `approval` and `sandbox` are unset by default (Codex only: `-a never | on-request`, `-s read-only | workspace-write`), except delegated Codex requires an explicit `approval`: `never` for unattended work, or `on-request`, which may wait for approval. Missing, null, empty or invalid delegated-Codex approval exits 2 before any window is created, including when an earlier task in the manifest is valid. Validation does not choose a policy or change the sandbox. Choose the host and complete acceptance requirements before launching:
 
 | Codex job                                         | Mac                                                                                  | cairn                                                                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
