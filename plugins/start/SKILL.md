@@ -20,67 +20,15 @@ Extract from the user's input:
 
 If the user's description is too vague to route, ask one clarifying question using the host's user-input mechanism.
 
-### Step 2: Smart Project Search
+### Step 2: Search for an Existing Project
 
-Check if a matching project already exists. Run all three searches:
+Search `~/Projects` for an existing match before suggesting anything new, with several keywords from the topic (`fd`, `rg` over README.md files, `zoxide`; see `~/Projects/CLAUDE.md`). On a match, offer to reuse it or create a subfolder there instead of a new project; ask once if unclear.
 
-```bash
-# Exact directory match (fast)
-fd -t d "<keyword>" ~/Projects --max-depth 2
+### Step 3: Suggest Category + Name
 
-# Recently visited (supplement, not comprehensive)
-zoxide query --list 2>/dev/null | grep -i "<keyword>" || true
+Route per the category CLAUDE.md files (`~/Projects/*/CLAUDE.md`) and name per `~/Projects/CLAUDE.md`. If two categories fit, present both through the host's user-input mechanism, with reasoning for each.
 
-# Semantic search in README.md frontmatter + content
-rg -il "<keyword>" ~/Projects --type md --max-depth 3
-```
-
-If no README.md files exist yet (new workspace), fall back to `fd -t d` + `ls ~/Projects/*/`.
-
-Try multiple keywords derived from the topic. Don't rely on a single search term.
-
-### Step 3: Present Findings
-
-- **Exact match found**: ask "Found existing project at `~/Projects/research/foo/`. Use this, or create new?"
-- **Partial match**: ask "Related project exists at X. Create subfolder there, or new project?"
-- **No match**: proceed to Step 4
-
-### Step 4: Suggest Category + Name
-
-**Category routing:**
-
-Read the category-level CLAUDE.md files for routing heuristics:
-
-```bash
-# Check which categories have routing rules
-for dir in ~/Projects/*/; do
-  if [ -f "$dir/CLAUDE.md" ]; then
-    echo "=== $dir ==="
-    head -30 "$dir/CLAUDE.md"
-  fi
-done
-```
-
-If no CLAUDE.md files exist or they lack routing rules, use these defaults:
-
-- `research/`: papers, benchmarks, evaluations, hackathons (intellectual output for external stakeholders)
-- `work/`: grants, contracts, funding, events, peer review, career dev, coaching, internal tooling
-- `life/`: family, housing, hobbies, legal, tax, personal life management
-- `ops/`: dotfiles, system config, automation
-- `reading/`: reading notes, literature reviews (standalone)
-
-If ambiguous between two categories, present the top two options through the host's user-input mechanism, with reasoning for each.
-
-**Naming convention:**
-
-- Default: `kebab-case` (2-4 words, lowercase, no underscores)
-- Time-bounded work: `YYYY-MM_kebab-case` (e.g., `2026-03_icml-submission`)
-- ALWAYS lowercase
-- NEVER use underscores except after the date prefix
-
-**Paper detection:** If the user mentions "paper", "submission", "deadline", or a venue name, suggest `research/` category.
-
-### Step 5: Confirm
+### Step 4: Confirm
 
 Use the host's native user-input mechanism for the unresolved location choice; honor any category/name already explicitly approved in this conversation:
 
@@ -90,7 +38,7 @@ Use the host's native user-input mechanism for the unresolved location choice; h
 
 Create the folder once its location is authorized. Do not repeat a confirmation that the user has already supplied.
 
-### Step 6: Create Folder + Scaffold
+### Step 5: Create Folder + Scaffold
 
 Create the project directory and populate it:
 
@@ -124,7 +72,7 @@ deadline: <YYYY-MM-DD> # if time-bounded, omit if not
 - For `research/` projects: also create `literature/` subfolder
 - For projects with a repo reference: include the `repo:` field in frontmatter
 
-### Step 7: Write Inception Context
+### Step 6: Write Inception Context
 
 Append a timestamped entry to `START.md` in the project folder:
 
@@ -144,15 +92,15 @@ Append a timestamped entry to `START.md` in the project folder:
 ---
 ```
 
-If START.md already exists, ALWAYS append the new entry at the end. NEVER overwrite existing content.
+If START.md already exists, append the new entry at the end; never overwrite it.
 
-### Step 8: Prepare the Working Context
+### Step 7: Prepare the Working Context
 
 On the Mac, use the shared `workspace` skill when this is a substantial, clearly separate task. Let it decide desktop reuse/creation. Before creating a desktop, prepare the project session below and pass its exact name as `--tmux-session`; this keeps the same session convention as `spawn`. Let the skill handle prepare-and-return behavior. If desktop setup is unavailable before submitting a create, use the tmux-only flow. Once submitted, preserve partial work and report failures rather than starting a second setup path.
 
 Use the project folder's kebab-case name as the tmux session name. When creating a desktop, or when a tmux server already exists, reuse that exact session (`tmux has-session -t "=<project-name>"`) or create it detached with `tmux new-session -d -s "<project-name>" -c "<project-path>"`. Otherwise report the project path without starting a server. In the tmux-only flow, switch the current client only when the user wants to move there; otherwise report the session.
 
-### Step 9: Print Confirmation
+### Step 8: Print Confirmation
 
 Print a summary:
 
@@ -160,9 +108,7 @@ Print a summary:
 - Desktop name/ID and tmux session when prepared, or any setup limitation
 - "START.md written for the next session"
 
-## Important Rules
+## Rules
 
-- **NEVER** create a project folder without user confirmation
-- **ALWAYS** search for existing projects before suggesting creation
-- **ALWAYS** append to START.md, never overwrite
-- Category routing heuristics live in category CLAUDE.md files; read them, don't hardcode fallback rules unless no CLAUDE.md exists
+- Create a project folder only after the user confirms its location.
+- Append to START.md; never overwrite it.

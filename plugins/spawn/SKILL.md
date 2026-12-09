@@ -30,8 +30,10 @@ prompt per task, then call that script.
      the resolved `agent` in the manifest because the bundled script's
      compatibility default is `claude`.
      `agy` (Antigravity CLI, Gemini) runs on the Mac and cairn when the user
-     asks for Gemini or agy; always set `"model"` (`gemini-4-neon-high` for
-     real work, `gemini-4-hydrogen-low` for tests). agy has no fork (`branch`
+     asks for Gemini or agy; always set `"model"`, picked per
+     `~/.claude/context-coding/ai-tools.md`: Neon is the mid tier (`-high` for
+     real work), Hydrogen the cheapest (`-low` for tests), Carbon premium (only
+     when asked); exact names via `agy models`. agy has no fork (`branch`
      is refused), resumes only by full conversation UUID, needs
      `"permission_mode": "auto"` for delegated runs, and with `remote` takes no
      prompt (so delegated plus remote is impossible). Spawn adds the folder to
@@ -86,13 +88,8 @@ prompt per task, then call that script.
      background", or the task needs no live steering.
    - **Remote Control** (`"remote": true`, claude and agy): enables Claude Code's
      Remote Control so the user can watch and steer the spawned session from
-     their phone or claude.ai/code. **On by default for every claude spawn**
-     (Jason, 09.10.2026): set `"remote": true` unless an exception under
-     "Remote Control" below applies. For agy it is opt-in and adds agy's own
-     `--remote-control`: leave `prompt` empty (agy would drop it, and the
-     launcher refuses one); the user types the task at
-     antigravity.google.com. codex has no per-session equivalent (its Remote Control is a
-     machine daemon); the script rejects `"remote": true` for Codex and OMP.
+     their phone or claude.ai/code. On by default for every claude spawn and
+     opt-in for agy; the conditions are under "Remote Control" below.
 
 3. **Compose the prompt per task** — the part only the running agent can do
    well, because it has the conversation context the new session lacks:
@@ -169,7 +166,7 @@ alone and include:
   questions into one bundle. When you reach a decision point or are done,
   end with /park."
 
-Keep the brief at most 1k tokens: aim for at most 500 words and 4,000 characters including paths and code, less for dense text; link detailed evidence rather than copying it. Fresh mode uses neither `resume` nor `branch`; an explicit user request for either still wins. Design-to-implementation is a natural point to park and continue fresh; the context trial and provider budget live in `~/.claude/context-coding/ai-tools.md`.
+Keep the brief at most 1k tokens: aim for at most 500 words and 4,000 characters including paths and code, less for dense text; link detailed evidence rather than copying it. Fresh mode uses neither `resume` nor `branch`; an explicit user request for either still wins. Design-to-implementation is a natural point to park and continue fresh; the fresh-start test and provider budget live in `~/.claude/context-coding/ai-tools.md`.
 
 ## Manifest format
 
@@ -222,81 +219,30 @@ current working directory, `branch` `false`, `resume`/`model` unset (CLI picks
 its default model), `remote` `false`, `mode` `"thinking"`, `permission_mode`
 unset (claude: `default`, `acceptEdits`, `plan` or `auto`; agy: `auto`,
 `accept-edits` or `plan`; set it only when carrying a known mode over, as
-session-teleport does, or for a delegated agy run, which needs `auto`). `approval` and `sandbox` are unset by default (Codex only: `-a never | on-request`, `-s read-only | workspace-write`), except delegated Codex requires an explicit `approval`: `never` for unattended work, or `on-request`, which may wait for approval. Missing, null, empty or invalid delegated-Codex approval exits 2 before any window is created, including when an earlier task in the manifest is valid. Validation does not choose a policy or change the sandbox. Choose the host and complete acceptance requirements before launching:
+session-teleport does, or for a delegated agy run, which needs `auto`). `approval` and `sandbox` are unset by default (Codex only: `-a never | on-request`, `-s read-only | workspace-write`), except delegated Codex requires an explicit `approval`: `never` for unattended work, or `on-request`, which may wait for approval. Missing, null, empty or invalid delegated-Codex approval exits 2 before any window is created, including when an earlier task in the manifest is valid. Validation does not choose a policy or change the sandbox.
 
-| Codex job                                         | Mac                                                                                  | cairn                                                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Bounded staged review / implementation            | `codex-run review-staged / implement`; implement requires reviewed jason replacement | Same launcher; implement needs installed host profile                                                |
-| Research / hosted search                          | `codex-run research`: read allowlist, shell network off, hosted search live          | Same; probe-validated host profile required                                                          |
-| Research requiring shell HTTP                     | `codex-run research-net`: read allowlist, shell network enabled                      | Same; probe-validated host profile required                                                          |
-| Browser acceptance                                | `codex-run browser`; supervisor owns denied steps                                    | Supervisor supplies a validated browser environment; launcher refuses                                |
-| Interactive read-only                             | Manifest read-only has broad reads; use profile-backed exec for restricted research  | Same                                                                                                 |
-| Interactive write/test                            | Only after supervisor probes/replaces jason: `approval: never`, sandbox unset        | No `jason` profile: use `codex-run implement`; the manifest cannot select config profiles            |
-| SSH, protected config, launchd/systemd, heavy-run | Supervising session owns these steps                                                 | Same; wrap the actual heavy workload once, verify its cgroup, do not nest heavy-run inside the child |
+Spawn is for Codex TUI windows. Bounded jobs (staged review, implementation, research, browser acceptance) use `codex-run` with the harness background mechanism; modes, host differences, watching and supervisor-owned steps are in `~/.claude/context-coding/codex-launch.md`. Spawn-specific limits: unattended Codex jobs use `approval: never`, and an acceptance step that needs escalation belongs to the supervisor. The manifest cannot select a config profile: plain `sandbox: read-only` permits broad reads, explicit `sandbox: workspace-write` replaces jason and loses its read boundary and credential denies, and leaving `sandbox` unset gives no write or network access on cairn. Mac interactive write/test waits for the probed jason replacement.
 
-Unattended Codex jobs use `approval: never`; any acceptance step that needs escalation belongs to the supervisor. Old network-enabled research and root-broad jason require supervisor replacement and fresh sessions; resume refuses replaced policies. Spawn TUIs do not run the launcher checks, so Mac write/test waits for the probed jason replacement. Hosted search remains an outbound channel. Unknown secrets inside allowed trees can be read; Linux glob matching is bounded and snapshots at process startup. Before the host probe passes, use `--profile-source` only with `--dry-run`; source launches remain unverified until then. Use the full launch table and install steps in `~/.claude/context-coding/ai-tools.md` and `~/.claude/codex-profiles/README.md`. For bounded jobs pass `--cwd DIR --prompt-file FILE`; only implement accepts `--add-dir` for required cache/output roots. Plain `sandbox: read-only` permits broad reads; explicit `sandbox: workspace-write` replaces jason and loses its read boundary/credential denies as well as its extra roots/network. Use profile-backed bounded exec for restricted research. Codex-run implement supplies a private tool-temp directory; the manifest cannot pass the equivalent shell-config overrides, so direct TUI tool acceptance stays with the supervisor per the profile README. Keep spawn for TUI windows; bounded exec jobs use `codex-run` with the harness background mechanism. Never assume that leaving `sandbox` unset supplies write/network access on cairn. Do not use broad trust entries for non-git cwd. A child that cannot satisfy the privileged part of an acceptance gate must hand it to the named supervisor.
-
-For exec runs, the `codex-run: meta=...` / `codex-run: watch=...` lines identify the job before startup; run the printed watcher. Report “running” only after `thread.started`. For a TUI, run `codex-watch [-L delegated] SESSION:WINDOW`: it reads the spawn pane registration first, binds the launch to its rollout, and caches the thread for both watch and send. Legacy panes fall back to command-line prompt/resume matching. Record that ID after startup. Pass `--thread ID` for promptless launches, ambiguous matching or in-TUI thread switches (plus `-L delegated` for delegated windows). If matching is ambiguous, stop and obtain a proven ID; never choose the newest rollout. A window's existence is not thread startup. Preserve staged-only review and closed stdin for any direct exec/resume calls. Resume bounded jobs with `codex-run resume RUN.meta.json --prompt-file FILE`; use exact identity, never `--last`.
-
-### Codex pane identity contract
-
-The writer is `scripts/spawn_tmux_agents.py`; the reader is `~/bin/codex-watch` (`codex-send` is its symlink). Before Codex launches, the wrapper writes pane-local `@codex-spawn` JSON, schema `version: 1`: `launch_id` (32 hex characters), `mode` (`fresh`, `fork`, `resume`; the reader also writes `explicit`), runtime `pane_pid`, epoch `started_at`, canonical `cwd` and effective `codex_home`. Resume records `resume_id`; fork records `parent_id`. Fresh/fork briefs with text end with `[codex-spawn:LAUNCH_ID]`, a short model-visible tracking line. Promptless forks remain idle and require `--thread`; resumes need no footer. Registration is best-effort and does not change the agent's exit/cleanup behavior or the tmux server's CODEX_HOME.
-
-On the first watch/send, a unique matching user rollout is cached as `binding: {thread_id, pid, started_at, explicit}`; the latter PID/start identify the Codex process. Fresh matching excludes forked rollouts, and fork matching requires `forked_from_id` equal to the recorded parent. Unknown fork formats or duplicate markers require `--thread`; no newest-file inference. Supervisor live acceptance must check that TUI forks emit user-thread metadata with `forked_from_id` and preserve the marker line; those runtime details remain unverified here. The reader validates the pane PID, Codex process, CODEX_HOME and rollout header. An explicit `codex-watch TARGET --thread UUID` also binds older panes after validating the rollout against the pane cwd (or the recorded exact resume ID). It replaces stale/malformed registration when validation succeeds. Before a rebind is validated, the reader invalidates the old cache and launch fallback. If caching cannot be verified, the explicit ID still selects the rollout for that invocation and prints a warning; keep passing it. Later calls without `--thread` fail closed. A different CODEX_HOME leaves its owner's registration untouched and aborts before sending; failed invalidation also aborts. Use the same `-L SOCKET` throughout. The binding lives in tmux only, not in Codex config.
-
-After in-TUI `/new` or `/resume`, use `--thread` again: those switches can keep the same process, so launch metadata cannot discover the new active thread. Until rebound, the cached thread remains the old one, so send busy checks and confirmation can consult the wrong rollout. Rebind before sending. To discard registration manually, clear only that pane's option with `tmux [-L SOCKET] set-option -p -u -t TARGET @codex-spawn`. Process inspection/foreground checks still require supervisor capabilities; `--thread` does not bypass them. Cache writes share the send lock. Concurrent identical resolutions are idempotent; a changed registration during resolution requires retrying. Deploying reader and writer separately is safe: old readers ignore the option and new readers retain legacy matching. Supervisor runs agent-config apply/check/audit after the shared skill change.
+For a TUI, run `codex-watch [-L delegated] SESSION:WINDOW`: it binds the window to its thread through the spawn pane registration (protocol in [README.md](README.md#codex-pane-identity-contract)). Record that ID after startup; pass `--thread ID` for promptless launches or ambiguous matching. If matching is ambiguous, stop and obtain a proven ID; never choose the newest rollout. A window's existence is not thread startup. After in-TUI `/new` or `/resume`, rebind with `codex-watch --thread ID` before sending.
 
 ## Remote Control
 
-`"remote": true` adds `--remote-control=<session>/<window-name>` to a claude launch line,
-enabling Claude Code's Remote Control: the session registers with claude.ai and
-becomes watchable/steerable from the user's phone or claude.ai/code (the
-session title is the label shown there). Verified working for fresh, resume, and branch
-spawns. Requires a Pro/Max/Team/Enterprise login on api.anthropic.com (not API
-keys, not Bedrock/Vertex/Foundry). Codex and OMP are rejected by this launcher. Codex Remote Control is a
-machine-wide daemon (`codex remote-control start`), not a per-session flag.
-For agy, `remote` adds `--remote-control`; agy then ignores any starting prompt,
-so the launcher refuses a non-empty prompt with `remote`, and
-the session is steered at antigravity.google.com (verified 2026-11-25).
+`"remote": true` adds `--remote-control=<session>/<window-name>` to a claude launch line: the session registers with claude.ai and becomes watchable and steerable, permission prompts included, from the user's phone or claude.ai/code (the session title is the label shown there). It needs a Pro/Max/Team/Enterprise login on api.anthropic.com (not API keys, not Bedrock/Vertex/Foundry). For agy, `remote` adds `--remote-control`; agy then ignores any starting prompt, so the launcher refuses a non-empty prompt with `remote` (and delegated plus remote is impossible), and the user steers the session at antigravity.google.com. The launcher rejects `remote` for Codex and OMP; Codex Remote Control is a machine-wide daemon (`codex remote-control start`), not a per-session flag.
 
-Trade-offs (verified against Claude Code docs + the installed CLI, 2026-07-13):
-
-- **Exposure**: the session transcript, tool output, and file paths become
-  reachable from the phone/web (to the authenticated owner only). This is the
-  main reason not to default it on — sensitive or personal work (therapy notes,
-  private financials, credentials in scope) should stay local unless the user
-  asks.
-- **Lifecycle cost**: a Remote Control session's process **exits after ~10 min**
-  of the desktop sleeping or losing network. On a laptop that will sleep, a
-  remote-enabled fire-and-walk-away spawn is _more_ likely to die than a plain
-  one, not less. Best fit: the machine stays awake (desktop, or a host that
-  won't sleep) and the user genuinely intends to check from elsewhere.
-- **Permissions**: prompts can be answered from the phone, across all permission
-  modes — useful for a long task the user wants to unblock while away.
-- **Billing/latency**: no separate charge (uses the existing subscription);
-  transport is TLS via the normal Claude API, no material added latency.
-- A few commands stay desktop-only when driving remotely (`/resume`, `/plugin`,
-  `/cwd*`); everyday steering and `/model`/`/config` work from the phone.
-
-**Default — deciding `remote` per task.** On for every claude spawn (Jason's
-standing instruction, 09.10.2026). Leave it off only when:
+Set `remote` on for every claude spawn (Jason's standing instruction); for agy only when asked. Leave it off only when:
 
 - the user says so for this spawn ("no remote", "local only");
-- the task is private/sensitive (therapy notes, private financials, credentials
-  in scope): leave it off and say so in one line, so the user can turn it on;
-- the agent is codex or OMP (the script rejects it).
+- the task is private or sensitive (therapy notes, private financials, credentials in scope): the transcript, tool output and file paths become reachable from the phone and web (to the authenticated owner only), so leave it off and say so in one line, so the user can turn it on;
+- the agent is codex or OMP.
 
-The laptop-sleep caveat stays true (RC exits after ~10 min of sleep), but it is
-no reason to skip it. Say in the summary that it is on (the post-spawn status
-line notes `· remote control requested`; Remote Control finishes connecting a
-few seconds later, so the user confirms it on their phone or the pane's footer).
+A Remote Control process exits after about 10 minutes of the machine sleeping or losing network; that is no reason to skip it. Say in the summary that it is on (the post-spawn status line notes `· remote control requested`; Remote Control finishes connecting a few seconds later, so the user confirms it on their phone or the pane's footer).
 
 ## Notes
 
 - On Linux, a tmux server the script starts gets its own systemd user scope with OOM score 100 (`systemd-run --user --scope -p Delegate=yes -- choom -n 100`), so sessions spawned from inside a service (the concierge on cairn) survive its restarts; it falls back to a plain server without a user systemd. A thinking spawn from any non-default server's pane (delegated, the concierge's own server) goes to the default server.
 - Session names `.`/`:` are sanitized to `-`; the name `concierge` is
   reserved (supervised service) and the script refuses it.
-- Requires tmux and the selected agent CLI on each host. Verify that host’s installed CLI supports the documented constructor before claiming continuity; OMP live fork/resume continuity remains untested here.
+- Requires tmux and the selected agent CLI on each host. OMP live fork/resume is untested.
   (the agent pane prepends `~/.local/bin` and `~/bin` to its PATH, and when the
   script creates a session it sets the server's global PATH from a login
   shell, so popups and `run-shell` in a server born from an ssh one-liner
@@ -313,7 +259,3 @@ few seconds later, so the user confirms it on their phone or the pane's footer).
   suggestion, or an open question/permission menu), run
   `agent-input [--host cairn]` instead: plain capture-pane drops the styling
   that tells them apart.
-
-## Migration validation (2026-09-12)
-
-OMP fresh, exact-ID resume, and exact-ID/path fork construction is based on installed OMP 18.1.18: `src/cli/flag-tables.ts` parses `--fork`, and `src/main.ts:createSessionManager` uses `SessionManager.forkFrom` for UUID/path sources. The flag is not shown in the short help display. Constructor fixtures cover all three harnesses without launching real sessions. OMP live startup, forked-context continuity, and follow-up remain to be exercised by the integrating owner; do not claim those checks have passed.

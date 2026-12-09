@@ -5,19 +5,15 @@ description: "Debrief. Capture what happened, reflections, and (when target is t
 
 # Debrief
 
-## Linear routing
-
-All persistent tasks and follow-ups go to the **Jason workspace and Jason team** in Linear (routing updated 2026-09-14), including personal tasks and side projects. Discover current project, issue and status IDs; do not assume an RD key or authorize another workspace. Broader Apart organization tracking stays in Notion.
-
-The daily note's `## Open` is the working surface; link tracked tasks to their Linear issues. `backlog.md` and GoalsWon retain legacy items, not new persistent tracking. GoalsWon daily accountability reconciliation remains supported below. Before creating an issue, check for an existing match; never maintain a duplicate task in the legacy backlog. No automatic bulk migration: move an individual legacy item only with Jason's agreement, verify the Linear issue exists, then remove its backlog entry. If Linear is unavailable, report the task as untracked; do not substitute another tracker or discard its source note.
-
 Capture activity, reflections, and (when target date = today) set next-day mode. Writes `## Debrief` to the daily note. **Keep it fast, under 3 minutes when signals are clean.**
+
+Task ownership (Linear, legacy backlog, GoalsWon) follows "Tasks" in `~/Projects/ops/dailies/CLAUDE.md`; use only the Jason workspace and team in Linear, and resolve its IDs rather than assuming them.
 
 ## Flow
 
 ### 1. Setup
 
-**Temporal anchor:** Run `date` through the host shell; do not rely on Claude inline shell expansion. Use `date '+%Y-%m-%d %H:%M %Z'` for now and `date '+%Y-%m-%d'` for today. On macOS compute offsets with `date -v-1d` / `date -v+1d`; on Linux use `date -d yesterday` / `date -d tomorrow`. Obtain names and ISO dates from the command output, not mental arithmetic.
+**Temporal anchor:** anchor dates with `date` in the shell; resolve relative dates (yesterday, `<target+1d>`) per `~/.claude/CLAUDE.md`.
 
 Resolve the target date from the user's invocation arguments or following request text:
 
