@@ -34,6 +34,16 @@
       "name": "flights",
       "source": "flights",
       "description": "Real flight prices and schedules via flight-goat CLI (Google Flights) and Ryanair APIs. No API keys."
+    },
+    {
+      "name": "spotlight-search",
+      "source": "spotlight-search",
+      "description": "Find files by content with macOS Spotlight (mdfind): PDFs, Office docs, plain text."
+    },
+    {
+      "name": "publish-code",
+      "source": "publish-code",
+      "description": "Take a repo from private to public: license, portability audit, GitHub visibility."
     }
   ]
 }

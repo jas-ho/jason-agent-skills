@@ -99,7 +99,7 @@ script.py:10: error: Name 'foo' is not defined
 
 ### 5. Review, then Commit
 
-Every commit first gets an independent review of exactly what is staged, next to the list of what is unstaged or untracked (codex-pair skill, REVIEW mode; who reviews: `~/.claude/context-coding/ai-tools.md`). Commit what was reviewed, with the verdict as a trailer:
+Every commit first gets an independent review of exactly what is staged, next to the list of what is unstaged or untracked, by someone other than the author (for example another model). Commit what was reviewed, with the verdict as a trailer:
 
 ```bash
 git commit -m "your message here" --trailer "Reviewed-by: <reviewer> <VERDICT>"

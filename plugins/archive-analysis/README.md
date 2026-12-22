@@ -36,11 +36,11 @@ git log --all -p -- "archive/*" | grep -A5 "search term"
 
 ```bash
 # Analyze untracked markdown (default)
-uv run ~/.claude/skills/archive-analysis/archive_utils.py analyze
+uv run archive_utils.py analyze
 
 # Analyze all markdown
-uv run ~/.claude/skills/archive-analysis/archive_utils.py analyze --mode=explore
+uv run archive_utils.py analyze --mode=explore
 
 # Analyze specific files
-uv run ~/.claude/skills/archive-analysis/archive_utils.py analyze FILE1.md FILE2.md
+uv run archive_utils.py analyze FILE1.md FILE2.md
 ```
