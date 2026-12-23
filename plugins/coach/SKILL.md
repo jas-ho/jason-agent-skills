@@ -75,7 +75,7 @@ The compounding categories — publish, outreach, training, relationships — ar
 New shape: rhythms surface as **daily questions** in the morning Open as visible checkbox items, even when the answer is "skip today." Prompts are open-ended:
 
 - 🌱 **What could you publish today?** (candidates from Linear and legacy backlog)
-- 👟 **Which training modality today?** (week's missing modalities from anchors.md)
+- 👟 Not a question any more (the open question was rarely answered). Sport in `Fixed:` today → no line; otherwise `- [ ] 👟 10-minute stretch, or a walk (~10 min)`, never carried over.
 - ❤️ **Any non-routine relationship check-in fits today?**
 - 📈 Only when Jason raises it or Today is light: **Who could you reach out to today?** (candidates from Linear and legacy backlog)
 
@@ -83,7 +83,7 @@ New shape: rhythms surface as **daily questions** in the morning Open as visible
 
 Mode-shape:
 
-- **Workday**: 🌱 + 👟 (prep writes these at 05:00; add them only if missing). Add 📈 or ❤️ only when Today is light.
+- **Workday**: 🌱 + 👟 (prep writes these at 05:00; add them only if missing; no 👟 when `Fixed:` has sport). Add 📈 or ❤️ only when Today is light.
 - **Off-work day**: surface 👟 + ❤️. Drop 🌱/📈 unless Jason proactively raises them.
 - **Day off**: skip entirely unless asked.
 
@@ -112,7 +112,7 @@ If invoked mid-day or Open/GoalsWon already reflects today's state, skip complet
 
 4b. **Goal-vs-Open gap check**: After priorities are drafted, briefly compare Open against current yearly goals (read `~/.claude/context-personal/goals.md` if not already loaded). Surface any unrepresented high-leverage area as one question: "Open doesn't cover [X, Y]. Worth adding?" Let the user's actual goals drive what to check.
 
-1. **Surface compounder prompts** as `#### Today` checkbox items per workday/off-work mode (see Compounding Activities): workday 🌱 + 👟, off-work 👟 + ❤️, question form. If anchors.md names a missing modality (e.g. "week needs strength + VO2"), surface that in the 👟 prompt. Answers: see Compounding Activities.
+1. **Surface compounder prompts** as `#### Today` checkbox items per workday/off-work mode (see Compounding Activities): workday 🌱 + 👟, off-work 👟 + ❤️, question form except 👟. Answers: see Compounding Activities.
 2. Note planned transitions; offer `coach-timer` for work blocks and transitions
 3. **Refine `## Open`** in the daily note, following "Open / Log" in `~/Projects/ops/dailies/CLAUDE.md` (layout, line format, caps, Jason's lines canonical, done = cut + Log line with source `coach`). Route new persistent tasks in every category to Linear: reuse a matching issue or create one with the resolved Jason team and appropriate project/labels/priority, state Backlog or Todo. Today-only items stay in Open. If the note doesn't exist, create it from `~/Projects/ops/templates/daily.md`. Run `dailies-lint` after editing.
 
@@ -217,7 +217,7 @@ Layout and line format: "Open / Log" in `~/Projects/ops/dailies/CLAUDE.md`; full
 - [ ] 🥇💻 priority work task (~90 min) → [[#Task detail]]
 - [ ] 🥈💻 second work task (~30 min) · [J-173](…)
 - [ ] 🌱 What could you publish today?
-- [ ] 👟 Which training modality today?
+- [ ] 👟 10-minute stretch, or a walk (~10 min)
 ```
 
 Emojis combinable. No transition lines, no weather.
