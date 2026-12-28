@@ -40,6 +40,22 @@ Use the existing `~/bin/job-run` convention; read `~/bin/specs/job-run/README.md
 
 Use the existing desired-state manifest and its deployment mechanism for managed systemd services/timers. Read the relevant unit and owner before editing. Scheduled jobs are systemd user timers only (crontab is empty by design since 2026-09-07; see the header comment in `crontab -l`): declare new ones in `~/vps-setup/vps-manifest.toml` and apply with `~/vps-setup/scripts/vps-apply`, never add a cron entry, and avoid duplicate schedules. OnCalendar times are Europe/Vienna. Memory-heavy or parallel job steps run via `heavy-run` (OOM containment, `vps-desired-state.md`). Do not install OMP merely to distribute a shared workflow. Report an absent CLI separately from a missing account login.
 
+## Retire a job
+
+Switching a job off does not unregister it: the monitor reports it as overdue once its last success is too old. Work in this order; a run after `--forget` shows up as an unregistered job.
+
+1. Stop it and remove its definition.
+   - Mac: `launchctl bootout gui/$(id -u)/<label>`, then trash the plist in `~/Library/LaunchAgents` and its tracked source, if any.
+   - cairn: `systemctl --user disable --now <name>.timer`; this does not stop a run in progress, so let `<name>.service` finish or stop it. Delete the job's timer and service from `[units]`, `[jobs]` and `[links]` in the manifest, trash those two links in `~/.config/systemd/user` (disabling may have removed the timer's) and their tracked unit files, then `systemctl --user daemon-reload`.
+2. Run `job-check --forget <name>`. If it reports the job as still running, nothing was removed: repeat it after the run.
+3. Remove checks that only watched this job (healthchecks.io, Uptime Kuma).
+4. Verify: `job-check` prints nothing; on cairn `vps-apply check` prints nothing either.
+
+To pause a job instead, keep its files: switch it off as below, do step 2, pause the checks from step 3 rather than removing them, then do step 4. To resume, register the job before it can run, and switch those checks back on.
+
+- Mac: `launchctl disable gui/$(id -u)/<label>`, then `bootout`; without `disable` it loads again at the next login. Resume: `job-register`, `launchctl enable`, `launchctl bootstrap`.
+- cairn: disable the timer as in step 1, set it to `"disabled"` in `[units]` and delete its `[jobs]` line. After step 2, run `vps-apply apply` to restore the timer's link, which disabling removed. Resume: restore both manifest lines and run `vps-apply apply`; it registers the job before it starts the timer.
+
 ## Verify and report
 
 Validate syntax first, then use a harmless fixture or dry-run supported by the underlying operation. A manual run that sends messages, creates issues, publishes or otherwise changes external state needs authorization for that effect; setup permission alone is not a connectivity-test excuse. Before replacing a running job's configuration, settle its current ownership and avoid launching a duplicate.
