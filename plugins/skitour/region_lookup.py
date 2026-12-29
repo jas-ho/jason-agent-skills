@@ -18,6 +18,7 @@ Exit code 1 if coordinates are outside known regions.
 
 import json
 import sys
+from datetime import date
 from typing import TypedDict
 
 import requests
@@ -43,12 +44,20 @@ GEOJSON_URL = (
 )
 
 
-def get_parent_region(lat: float, lon: float) -> str | None:
-    """Determine parent region code from coordinates using bounding boxes."""
-    for region, (lat_min, lat_max, lon_min, lon_max) in PARENT_REGIONS.items():
-        if lat_min <= lat <= lat_max and lon_min <= lon <= lon_max:
-            return region
-    return None
+def get_parent_regions(lat: float, lon: float) -> list[str]:
+    """Parent regions whose bounding box contains the point. The boxes overlap."""
+    return [
+        region
+        for region, (lat_min, lat_max, lon_min, lon_max) in PARENT_REGIONS.items()
+        if lat_min <= lat <= lat_max and lon_min <= lon <= lon_max
+    ]
+
+
+def is_current(properties: dict) -> bool:
+    """The data also lists regions that have since been split or renamed."""
+    today = date.today().isoformat()
+    start, end = properties.get("start_date"), properties.get("end_date")
+    return (not start or start <= today) and (not end or end > today)
 
 
 def get_micro_region(lat: float, lon: float, parent: str) -> str | None:
@@ -66,7 +75,7 @@ def get_micro_region(lat: float, lon: float, parent: str) -> str | None:
     for feature in geojson.get("features", []):
         try:
             polygon = shape(feature["geometry"])
-            if polygon.contains(point):
+            if is_current(feature["properties"]) and polygon.contains(point):
                 return feature["properties"]["id"]
         except (KeyError, TypeError, ValueError):
             # Skip malformed features (missing geometry, invalid coordinates, etc.)
@@ -81,15 +90,11 @@ def lookup_region(lat: float, lon: float) -> RegionResult | None:
 
     Returns dict with region_code and micro_region, or None if not found.
     """
-    parent = get_parent_region(lat, lon)
-    if not parent:
-        return None
-
-    micro = get_micro_region(lat, lon, parent)
-    if not micro:
-        return None
-
-    return {"region_code": parent, "micro_region": micro}
+    for parent in get_parent_regions(lat, lon):
+        micro = get_micro_region(lat, lon, parent)
+        if micro:
+            return {"region_code": parent, "micro_region": micro}
+    return None
 
 
 def main() -> int:

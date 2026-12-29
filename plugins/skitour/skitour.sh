@@ -28,14 +28,14 @@ declare -A LOCATIONS=(
     # === Lower Austria (AT-03) ===
     ["rax"]="47.706,15.733,AT-03,AT-03-04"
     ["schneeberg"]="47.767,15.807,AT-03,AT-03-04"
-    ["otscher"]="47.867,15.200,AT-03,AT-03-01"
-    ["durrenstein"]="47.850,15.050,AT-03,AT-03-01"
+    ["otscher"]="47.867,15.200,AT-03,AT-03-01-01"
+    ["durrenstein"]="47.850,15.050,AT-03,AT-03-01-01"
 
     # === Styria (AT-06) ===
-    ["hochschwab"]="47.617,15.133,AT-06,AT-06-10"
+    ["hochschwab"]="47.617,15.133,AT-06,AT-06-10-02"
     ["schneealpe"]="47.683,15.583,AT-06,AT-06-11"
     ["veitsch"]="47.617,15.517,AT-06,AT-06-11"
-    ["stuhleck"]="47.583,15.767,AT-06,AT-06-11"
+    ["stuhleck"]="47.583,15.767,AT-06,AT-06-13-01"
 
     # === Tyrol (AT-07) ===
     ["stubai"]="47.111,11.308,AT-07,AT-07-22"
@@ -48,7 +48,7 @@ declare -A LOCATIONS=(
     ["galtuer"]="46.968,10.187,AT-07,AT-07-12"
     ["kaunertal"]="47.028,10.745,AT-07,AT-07-14-01"
     ["seefeld"]="47.329,11.187,AT-07,AT-07-04-01"
-    ["kitzbuehel"]="47.446,12.391,AT-07,AT-07-17-01"
+    ["kitzbuehel"]="47.446,12.391,AT-07,AT-07-17-02"
 
     # === Carinthia (AT-02) ===
     ["heiligenblut"]="47.039,12.841,AT-02,AT-02-01-01"
@@ -56,23 +56,24 @@ declare -A LOCATIONS=(
     ["mallnitz"]="46.989,13.171,AT-02,AT-02-03-01-01"
 
     # === Vorarlberg (AT-08) ===
-    ["lech"]="47.209,10.140,AT-08,AT-08-05-01"
-    ["gargellen"]="46.972,9.919,AT-08,AT-08-04"
-    ["kleinwalsertal"]="47.332,10.139,AT-08,AT-08-03-01"
-    ["brand"]="47.104,9.738,AT-08,AT-08-06"
+    ["lech"]="47.209,10.140,AT-08,AT-08-03-02"
+    ["gargellen"]="46.972,9.919,AT-08,AT-08-05-01"
+    ["kleinwalsertal"]="47.332,10.139,AT-08,AT-08-02"
+    ["brand"]="47.104,9.738,AT-08,AT-08-05-02"
 )
 
 # EAWS micro-region names (for display)
 declare -A REGION_NAMES=(
     # Lower Austria (AT-03)
-    ["AT-03-01"]="Ybbstaler Alpen"
+    ["AT-03-01-01"]="Ybbstaler Alpen"
     ["AT-03-04"]="Rax - Schneeberggebiet"
     ["AT-03-06"]="Gippel - Göllergebiet"
 
     # Styria (AT-06)
     ["AT-06-09"]="Eisenerzer Alpen"
-    ["AT-06-10"]="Hochschwab"
+    ["AT-06-10-02"]="Hochschwab"
     ["AT-06-11"]="Mürzsteger Alpen"
+    ["AT-06-13-01"]="Fischbacher Alpen Ost"
 
     # Tyrol (AT-07)
     ["AT-07-04-01"]="Karwendel West"
@@ -84,11 +85,11 @@ declare -A REGION_NAMES=(
     ["AT-07-14-04"]="Kalkkögel"
     ["AT-07-14-05"]="Serleskamm"
     ["AT-07-15"]="Tuxer Alpen West"
-    ["AT-07-17-01"]="Kitzbüheler Alpen Brixental"
+    ["AT-07-17-02"]="Kitzbüheler Alpen Brixental"
     ["AT-07-20"]="Weißkugelgruppe"
     ["AT-07-21"]="Gurgler Gruppe"
     ["AT-07-22"]="Stubaier Alpen Mitte"
-    ["AT-07-23-01"]="Zillertaler Alpen Nordwest"
+    ["AT-07-23-01"]="Zillertaler Alpen Nordost"
 
     # Carinthia (AT-02)
     ["AT-02-01-01"]="Glocknergruppe Pasterze"
@@ -102,10 +103,10 @@ declare -A REGION_NAMES=(
     ["AT-02-04-02"]="Nockberge Süd"
 
     # Vorarlberg (AT-08)
-    ["AT-08-03-01"]="Allgäuer Alpen"
-    ["AT-08-04"]="Silvretta - Samnaun"
-    ["AT-08-05-01"]="Verwall"
-    ["AT-08-06"]="Rätikon"
+    ["AT-08-02"]="Allgäuer Alpen West"
+    ["AT-08-03-02"]="Lechquellengebirge"
+    ["AT-08-05-01"]="Rätikon Ost"
+    ["AT-08-05-02"]="Rätikon West"
 )
 
 # === Helper Functions ===
@@ -165,47 +166,55 @@ usage_error() {
     exit 1
 }
 
-# Get avalanche bulletin from appropriate API
-# AT-02 (Carinthia) and AT-07 (Tyrol) use static.avalanche.report
-# AT-03, AT-06, AT-08 use static.lawinen-warnung.eu
+# Get the avalanche bulletin and print it as text
+# AT-02 (Carinthia) and AT-07 (Tyrol) use avalanche.report
+# The other regions each have their own lawinen-warnung.eu host
+# Fails, without printing a rating, unless the bulletin has all of them for the micro-region
 get_avalanche_data() {
     local region_code="$1"  # e.g., AT-03
     local micro_region="$2"  # e.g., AT-03-04
 
-    local url response
-    local today
-    today=$(date +%Y-%m-%d)
-
-    # Select API based on region
+    local host response
     case "$region_code" in
-        AT-02|AT-07)
-            url="https://static.avalanche.report/bulletins/${today}/${region_code}.json"
-            ;;
-        *)
-            url="https://static.lawinen-warnung.eu/bulletins/latest/${region_code}.json"
-            ;;
+        AT-02|AT-07) host="avalanche.report" ;;
+        *) host="static.${region_code,,}.lawinen-warnung.eu" ;;
     esac
 
     # 10s timeout balances responsiveness with reliability for API calls
-    if ! response=$(curl -sf --max-time 10 "$url" 2>/dev/null); then
+    if ! response=$(curl -sfL --max-time 10 "https://${host}/bulletins/latest/${region_code}.json" 2>/dev/null); then
         echo "Error: Failed to fetch avalanche data for $region_code" >&2
         return 1
     fi
 
-    # Extract danger rating for the specific micro-region
     # Structure: array of bulletins, each with .regions (array of ID strings)
-    # Use first() to get only the first matching bulletin
-    echo "$response" | jq -r --arg mr "$micro_region" '
-        first(.[] | select(.regions | index($mr))) |
-        {
-            dangerAbove: .forenoon.dangerRatingAbove,
-            dangerBelow: .forenoon.dangerRatingBelow,
-            treeline: .forenoon.treeline,
-            trend: .tendency,
-            problem: .forenoon.avalancheProblem1.avalancheProblem,
-            validUntil: .validity.until
-        }
-    ' 2>/dev/null || echo '{"dangerAbove": "unavailable"}'
+    # The danger can rise during the day, so both halves are shown when they differ
+    # jq -e exits non-zero on error or empty output, so a missing rating is a failure
+    if ! echo "$response" | TZ=Europe/Vienna jq -er --arg mr "$micro_region" '
+        def danger:
+            {"low": "1 - Low", "moderate": "2 - Moderate", "considerable": "3 - Considerable",
+             "high": "4 - High", "very_high": "5 - Very High"}[.] // error("no rating: \(.)");
+        def ratings:
+            (if .treeline then "treeline" elif .elevation then "\(.elevation) m" else null end) as $line |
+            if $line then "Above \($line): \(.dangerRatingAbove | danger)",
+                          "Below \($line): \(.dangerRatingBelow | danger)"
+            else "Danger level: \(.dangerRatingAbove | danger)" end,
+            (.avalancheProblem1.avalancheProblem // empty | "Main problem: \(.)");
+        def when: fromdate | strflocaltime("%Y-%m-%d %H:%M");
+        [first(.[] | select(.regions | index($mr))) |
+            (if .hasDaytimeDependency then
+                "Morning:", (.forenoon | ratings | "  " + .),
+                "Afternoon:", (.afternoon | ratings | "  " + .)
+             else .forenoon | ratings end),
+            "Trend: \(.tendency // "unknown")",
+            "Valid: \(.validity.from | when) to \(.validity.until | when)",
+            (if (.validity.until | fromdate) < now then "⚠️  This bulletin has expired"
+             elif (.validity.from | fromdate) > now then "⚠️  This bulletin is not in force yet"
+             else empty end)
+        ] | select(length > 0) | .[] | "   " + .
+    ' 2>/dev/null; then
+        echo "Error: No usable danger rating for $micro_region in the $region_code bulletin" >&2
+        return 1
+    fi
 }
 
 # Get snow depth from GeoSphere SNOWGRID
@@ -267,19 +276,6 @@ get_weather() {
     echo "$response"
 }
 
-# Format danger level (handles both text and numeric)
-format_danger() {
-    local level="$1"
-    case "${level,,}" in
-        1|low) echo "1 - Low" ;;
-        2|moderate) echo "2 - Moderate" ;;
-        3|considerable) echo "3 - Considerable" ;;
-        4|high) echo "4 - High" ;;
-        5|"very high"|"very_high") echo "5 - Very High" ;;
-        *) echo "$level" ;;
-    esac
-}
-
 # Main output for a single location
 show_location() {
     local name="$1"
@@ -297,35 +293,9 @@ show_location() {
     # Avalanche data
     echo "🔺 AVALANCHE DANGER"
     echo "─────────────────────────────────────────────────────────────────"
-    local avy_data
-    if avy_data=$(get_avalanche_data "$region_code" "$micro_region") && \
-       [[ "$avy_data" != *"unavailable"* ]]; then
-        local danger_above danger_below treeline trend problem valid
-        danger_above=$(echo "$avy_data" | jq -r '.dangerAbove // "unknown"')
-        danger_below=$(echo "$avy_data" | jq -r '.dangerBelow // "unknown"')
-        treeline=$(echo "$avy_data" | jq -r '.treeline // false')
-        trend=$(echo "$avy_data" | jq -r '.trend // "unknown"')
-        problem=$(echo "$avy_data" | jq -r '.problem // "none"')
-        valid=$(echo "$avy_data" | jq -r '.validUntil // ""' | cut -dT -f1)
-
-        if [[ "$treeline" == "true" ]]; then
-            echo "   Above treeline: $(format_danger "$danger_above")"
-            echo "   Below treeline: $(format_danger "$danger_below")"
-        else
-            echo "   Danger level: $(format_danger "$danger_above")"
-        fi
-        echo "   Trend: $trend"
-        [[ "$problem" != "none" && "$problem" != "null" && -n "$problem" ]] && echo "   Main problem: $problem"
-        # Show validity with staleness warning if bulletin is outdated
-        if [[ -n "$valid" ]]; then
-            local today
-            today=$(date +%Y-%m-%d)
-            if [[ "$valid" < "$today" ]]; then
-                echo "   Valid until: $valid  ⚠️ (bulletin may be outdated)"
-            else
-                echo "   Valid until: $valid"
-            fi
-        fi
+    local bulletin
+    if bulletin=$(get_avalanche_data "$region_code" "$micro_region"); then
+        echo "$bulletin"
     else
         echo "   ❌ Avalanche data unavailable"
     fi

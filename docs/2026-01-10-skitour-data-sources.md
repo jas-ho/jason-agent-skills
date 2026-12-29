@@ -8,9 +8,10 @@
 **Source**: lawinen-warnung.eu (EAWS/Albina network)
 
 ```bash
-curl -s "https://static.lawinen-warnung.eu/bulletins/latest/AT-03.json"
+curl -sL "https://static.at-03.lawinen-warnung.eu/bulletins/latest/AT-03.json"
 ```
 
+- **Hosts** (changed since January, checked 2026-12-29): AT-03, AT-05, AT-06 and AT-08 each have their own host as above; AT-02 and AT-07 are at `https://avalanche.report/bulletins/latest/AT-07.json`
 - **Regions**: AT-03 (Lower Austria), AT-06 (Styria), etc.
 - **Update**: Daily ~17:00
 - **Structure**: Array of bulletins, each with `.regions` (array of micro-region ID strings)
