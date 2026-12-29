@@ -1,22 +1,22 @@
 ---
 name: paper-md
-description: Turn a paper, report or policy brief into clean, quotable Markdown, converted locally with Marker plus deterministic cleanup (margin line numbers, running headers/footers, page-break splits, dropped maths symbols, heading levels) and a triage report of what still needs checking against the PDF. Input is a local PDF, an arXiv ID/URL, a DOI or a direct PDF URL. Use when Jason wants to read, annotate, review or quote a PDF document in Markdown or Obsidian, including confidential submissions under review; peer-review uses it. Not for Office files (markitdown) or for redacting PII (redact-pdf).
+description: Turn a paper, report or policy brief into clean, quotable Markdown, converted locally with Marker plus deterministic cleanup (margin line numbers, running headers/footers, page-break splits, dropped maths symbols, heading levels) and a triage report of what still needs checking against the PDF. Input is a local PDF, an arXiv ID/URL, a DOI or a direct PDF URL. Use when the user wants to read, annotate, review or quote a PDF document in Markdown or Obsidian, including confidential submissions under review; peer-review uses it. Not for Office files (markitdown) or for redacting PII (redact-pdf).
 ---
 
 # Paper PDF to quotable Markdown
 
-The script `scripts/paper_md.py` next to this SKILL.md does the mechanical work. The agent settles confidentiality first and judges the leftovers afterwards. Run it as `python3 "<skill-dir>/scripts/paper_md.py" ...`, where `<skill-dir>` is the directory of the loaded SKILL.md. It needs only the standard library plus three tools on PATH: `marker_single` (marker-pdf, a Mac pipx install), and `pdftotext` and `pdfinfo` (poppler).
+The script `scripts/paper_md.py` next to this SKILL.md does the mechanical work. The agent settles confidentiality first and judges the leftovers afterwards. Run it as `python3 "<skill-dir>/scripts/paper_md.py" ...`, where `<skill-dir>` is the directory of the loaded SKILL.md. It needs only the standard library plus three tools on PATH: `marker_single` (`pipx install marker-pdf`), and `pdftotext` and `pdfinfo` (poppler, e.g. `brew install poppler`). Tested on a Mac with marker-pdf 1.10.2.
 
 ## 1. Confidentiality first
 
 Marker runs locally, but you are a cloud model: whatever you read from the Markdown, the page images or the report's excerpts leaves the machine.
 
 - **Public document:** go ahead.
-- **Confidential document** (a submission under review, an NDA draft): look for the stance record in the project STATUS.md. It lists the class, which harnesses may read the content and the allowed activities.
+- **Confidential document** (a submission under review, an NDA draft): look for a stance record in the project's `STATUS.md`. It says which AI tools (harnesses) may read the content and which activities are allowed; the peer-review skill writes one.
   - A stance record without "convert" means no conversion at all.
   - Pass `--no-excerpts` whenever this harness may not read the content: no record yet, a record that does not list this harness, or one without "conversion QA". The report then carries kinds, page numbers and counts only. Marker's stderr carries progress and file paths only; the file names are the one piece of identifying text you will see.
-  - No record: ask Jason before reading anything.
-  - "Conversion QA" not allowed: hand Jason the `unresolved` list and do not open the Markdown or images yourself.
+  - No record: ask the user before reading anything.
+  - "Conversion QA" not allowed: hand the user the `unresolved` list and do not open the Markdown or images yourself.
   - Never fetch a confidential document from the web and never upload it anywhere.
 
 ## 2. Get the PDF
@@ -32,8 +32,8 @@ SOURCE can be an arXiv ID or URL, a DOI (the script finds the open-access PDF vi
 | Exit | Status | What to do |
 | --- | --- | --- |
 | 0 | `outputs.pdf` holds the file | An existing file is never replaced; a re-fetch writes `.v2.pdf` |
-| 6 | `no_open_access_pdf` | Ask Jason for the file |
-| 6 | `not_pdf` | Publisher page or login wall: ask Jason for the file |
+| 6 | `no_open_access_pdf` | Ask the user for the file |
+| 6 | `not_pdf` | Publisher page or login wall: ask the user for the file |
 | 6 | `download_failed` / `lookup_failed` | Network problem: retry once, then ask |
 
 ## 3. Convert
@@ -42,7 +42,7 @@ SOURCE can be an arXiv ID or URL, a DOI (the script finds the open-access PDF vi
 python3 "<skill-dir>/scripts/paper_md.py" convert PDF [--out DIR] [--name STEM] [--fast] [--no-excerpts]
 ```
 
-- **Outputs:** `<stem>.md` next to the PDF (or in `--out`), plus `<stem>_figures/` with the images. An existing note is never overwritten; a rerun writes `<stem>.v2.md`. Replacing an annotated note is Jason's call, done through co-edit.
+- **Outputs:** `<stem>.md` next to the PDF (or in `--out`), plus `<stem>_figures/` with the images. An existing note is never overwritten; a rerun writes `<stem>.v2.md`. Never replace a note the user has annotated without asking.
 - **Run time:** about 8 s per page with OCR (the default). OCR is what gives proper inline LaTeX; `--disable_ocr` mangled inline maths on maths-heavy papers.
 - **`--fast`:** skips OCR, about 3-5× faster. Offer it only for a prose document when speed matters, and say it may lose maths. It is refused automatically for scans.
 - **One run at a time:** a second call exits 5 (busy) at once, before doing any work. Run convert in the foreground, or as one background job you wait on; never start a second while one runs. Ctrl-C or SIGTERM stops Marker too: SIGTERM first, then SIGKILL after 5 s.
@@ -53,7 +53,7 @@ stdout is always one JSON object, failures included: `status`, `outputs`, `count
 
 ## 4. Check the leftovers against the PDF
 
-Do this only where the stance allows conversion QA; otherwise give Jason the list. Go through `unresolved` by kind:
+Do this only where the stance allows conversion QA; otherwise give the user the list. Go through `unresolved` by kind:
 
 | Kind | Meaning and fix |
 | --- | --- |
@@ -73,11 +73,11 @@ To fix a flattened or split figure:
 
 The flags are triage only. When conversion QA is allowed, also compare every figure and table with its PDF page once, flagged or not.
 
-Finish all fixes before Jason starts annotating. After that, every change goes through co-edit and competes with his cursor.
+Finish all fixes before the user starts annotating. After that, your edits compete with theirs: use the [co-edit](https://github.com/jas-ho/co-edit) skill if it is installed, otherwise ask before each change.
 
 ## 5. Report
 
-Tell Jason in two or three lines:
+Tell the user in two or three lines:
 - where the note is;
 - what the cleanup changed;
 - what is still unverified, e.g. "maths on pp. 6 and 12 not checked; Fig. 3 re-rendered".
