@@ -21,17 +21,26 @@ Replace `weather` with any skill from the tables. For other agents, copy the ski
 
 ## Skills you can install
 
+### Working with agents
+
+| Skill | What it does | Needs |
+| --- | --- | --- |
+| [park](plugins/park) | Write a dated note on where the work stands to the project's `STATUS.md`, so you can close the session and pick it up later. | [Claude Code](https://code.claude.com/) or another agent; jq (optional) |
+| [codex-pair](plugins/codex-pair) | Let Claude Code and Codex check each other's plans and code. One writes, the other reviews. | [Claude Code](https://code.claude.com/) and the [Codex CLI](https://github.com/openai/codex), both logged in; GNU `timeout` (on a Mac: `brew install coreutils`) |
+| [spawn](plugins/spawn) | Open side tasks as their own agent sessions in tmux windows, each with a written brief. | [tmux](https://github.com/tmux/tmux), Python 3, an agent CLI; park for background tasks |
+| [voice-brainstorm](plugins/voice-brainstorm) | Think out loud with Claude from your phone, for example on a walk, and get a written note at the end. | [Claude Code](https://code.claude.com/) with a claude.ai login, the Claude app; spawn and park (optional) |
+| [handoff](plugins/handoff) | Write a short brief so that a new session can continue the current work. | nothing |
+
 ### Research and writing
 
 | Skill | What it does | Needs |
 | --- | --- | --- |
 | [transcribe](plugins/transcribe) | Turn audio or video, from a link or a file, into a text transcript on your own machine. No API keys. | Mac with Apple Silicon, [uv](https://github.com/astral-sh/uv), [ffmpeg](https://ffmpeg.org/). The first run downloads a model of about 2.5 GB. |
+| [paper-md](plugins/paper-md) | Turn a paper PDF into clean Markdown on your own machine, with a list of what to check against the PDF. | [marker](https://github.com/datalab-to/marker), [poppler](https://poppler.freedesktop.org/); about 1 GB of models on the first run |
+| [peer-review](plugins/peer-review) | Support while you peer-review a paper: checks the venue's AI rules first, prepares the files, checks facts. You write the review. | paper-md and [co-edit](https://github.com/jas-ho/co-edit) (both recommended) |
+| [post-draft](plugins/post-draft) | Sharpen your own draft of a public post: notes in the text, fact checks, confidentiality check. | nothing |
 
-### Working with agents
-
-| Skill | What it does | Needs |
-| --- | --- | --- |
-| [handoff](plugins/handoff) | Write a short brief so that a new session can continue the current work. | nothing |
+Not mine, but I use it too: Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/tree/main/socratic-tutor), which teaches you a topic by asking questions.
 
 ### Code
 

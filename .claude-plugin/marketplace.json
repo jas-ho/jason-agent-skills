@@ -11,14 +11,49 @@
   },
   "plugins": [
     {
-      "name": "transcribe",
-      "source": "transcribe",
-      "description": "Turn audio or video, from a link or a file, into a text transcript on your own Mac (Apple Silicon). No API keys."
+      "name": "park",
+      "source": "park",
+      "description": "Write a dated note on where the work stands to the project's STATUS.md, so you can close the session and pick it up later."
+    },
+    {
+      "name": "codex-pair",
+      "source": "codex-pair",
+      "description": "Let Claude Code and Codex check each other's plans and code. One writes, the other reviews."
+    },
+    {
+      "name": "spawn",
+      "source": "spawn",
+      "description": "Open side tasks as their own agent sessions in tmux windows, each with a written brief."
+    },
+    {
+      "name": "voice-brainstorm",
+      "source": "voice-brainstorm",
+      "description": "Think out loud with Claude from your phone, for example on a walk, and get a written note at the end."
     },
     {
       "name": "handoff",
       "source": "handoff",
       "description": "Write a short brief so that a new session can continue the current work."
+    },
+    {
+      "name": "transcribe",
+      "source": "transcribe",
+      "description": "Turn audio or video, from a link or a file, into a text transcript on your own Mac (Apple Silicon). No API keys."
+    },
+    {
+      "name": "paper-md",
+      "source": "paper-md",
+      "description": "Turn a paper PDF into clean Markdown on your own machine, with a list of what to check against the PDF."
+    },
+    {
+      "name": "peer-review",
+      "source": "peer-review",
+      "description": "Support while you peer-review a paper: checks the venue's AI rules first, prepares the files, checks facts. You write the review."
+    },
+    {
+      "name": "post-draft",
+      "source": "post-draft",
+      "description": "Sharpen your own draft of a public post: notes in the text, fact checks, confidentiality check."
     },
     {
       "name": "publish-code",

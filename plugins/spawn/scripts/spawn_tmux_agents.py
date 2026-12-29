@@ -8,7 +8,7 @@ No send-keys, no keystroke races: the pane command is
 `bash -c 'prompt="$(cat FILE)"; if claude -- "$prompt"; then trash FILE; else ...fi'`
 (on failure the window is held open and the brief kept for recovery).
 
-Placement convention (matches claude-sessions / the /start skill):
+Placement:
   session name = sanitized basename of the task directory;
   session exists  -> new window appended (without stealing focus),
   session missing -> new detached session created.
@@ -99,7 +99,8 @@ import time
 import uuid
 from pathlib import Path
 
-# Session names that supervised services own; never spawn into them.
+# Session names owned by a supervised service; never spawn into them.
+# Edit this set for your own setup.
 RESERVED_SESSIONS = {"concierge"}
 
 SHELL_COMMANDS = {"bash", "zsh", "sh", "fish", "dash"}
@@ -148,10 +149,10 @@ def tmux(
 def server_scope_prefix() -> list[str]:
     """Launch prefix that gives a new tmux server its own systemd scope (Linux).
 
-    A server started from inside a service (the concierge on cairn) otherwise
+    A server started from inside a systemd service otherwise
     lives in that service's cgroup and dies on every restart of it, taking all
     spawned sessions along; choom resets the service's negative OOM score the
-    server would inherit (cairn OOM containment, 2026-10-11). Empty where
+    server would inherit. Empty where
     systemd-run or choom is missing (macOS), so the server starts as before.
     """
     if not sys.platform.startswith("linux"):
@@ -178,7 +179,7 @@ def login_shell_path_into_server(server: str | None = None) -> None:
 
     A server created from a non-login command (an ssh one-liner, cron, systemd)
     keeps that command's PATH as its global environment, and every popup and
-    run-shell in it inherits the gap (cairn 2026-09-09: ~/.local/bin and ~/bin
+    run-shell in it inherits the gap (seen 2026-09-09: ~/.local/bin and ~/bin
     missing, so the session pickers found nothing). Interactive panes are login
     shells and never noticed. Best effort: a failure leaves the server as it was.
     """
@@ -217,7 +218,7 @@ def validate(tasks: list) -> list[str]:
     """Return a list of human-readable errors; empty means the manifest is good."""
     errors: list[str] = []
     if not isinstance(tasks, list) or not tasks:
-        return ["manifest must be a non-empty JSON array of task objects"]
+        return ["the manifest has to be a JSON list with at least one task"]
     for i, task in enumerate(tasks):
         where = f"task {i + 1}"
         if not isinstance(task, dict):
@@ -500,7 +501,7 @@ def build_command(
             verb = "fork" if branch else "resume"
             # The task's dir is authoritative: without this, resuming a thread whose
             # recorded cwd differs stops at a "Choose working directory" prompt
-            # (codex-cli 0.155.1, verified on cairn 2026-09-30).
+            # (codex-cli 0.155.1, verified on Linux 2026-09-30).
             if not branch:
                 opt += " -c " + shlex.quote('tui.resume_cwd="current"')
             launch = f"codex {verb}{opt} {shlex.quote(resume)}{arg}"
@@ -613,7 +614,7 @@ def spawn(task: dict) -> dict:
     mode = task.get("mode", "thinking")
     server = MODES[mode]
     # Plain tmux follows $TMUX; a thinking spawn from inside another server's
-    # pane (delegated, or the concierge's own server on cairn) must still land
+    # pane (delegated, or a service's own server) must still land
     # on the default server, not stay hidden or die with that server.
     if server is None and caller_server() not in ("", "default"):
         server = "default"
@@ -888,6 +889,9 @@ def main() -> int:
         for err in errors:
             print(f"spawn: {err}", file=sys.stderr)
         return 2
+    if not shutil.which("tmux"):
+        print("spawn: tmux not found on PATH; nothing launched", file=sys.stderr)
+        return 1
 
     spawned: list[dict] = []
     for task in tasks:
