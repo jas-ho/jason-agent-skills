@@ -3,15 +3,9 @@ name: handoff
 description: "Generate a short context brief for continuing this work in a new thread."
 ---
 
-## Harness and dependencies
-
-Use the current harness's native file, shell, question and worker tools. CC calls its question tool AskUserQuestion; OMP uses ask; Codex uses the question interface actually exposed in the session, with a plain question when unavailable. Tool names in examples describe operations, not a requirement to nest Claude Code. Incoming command arguments are literal user text, never shell code. A skill invocation may supply the same text directly. Check each required CLI/service before its step; keep the workflow available and report missing dependencies. Preserve explicitly optional signal behavior below.
-
-OMP reserves `/handoff` for its native operation; invoke this personal brief as `/session-handoff`. Other clients use their supported command surface. This workflow only writes a brief; it does not transfer ownership of a live session.
-
 # Handoff
 
-Generate a context brief for continuing this work in a new thread.
+Generate a context brief for continuing this work in a new thread. This only writes the brief; it does not start or move a session. Treat arguments as plain text, never as shell code.
 
 ## Format
 
@@ -36,4 +30,6 @@ Adapt naturally to situation. If stuck, note what was tried; if pausing, note wh
 `/handoff`: auto-detect task from conversation
 `/handoff "task name"`: specify focus explicitly
 
-To launch the continuation directly (new tmux window with an agent already primed with the brief), use the `spawn` skill instead.
+OMP has a built-in `/handoff`, so there this skill needs another name, such as `/session-handoff`.
+
+If a `spawn` skill is installed and the user wants the continuation started right away, use that instead.

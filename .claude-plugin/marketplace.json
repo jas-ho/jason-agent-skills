@@ -11,9 +11,19 @@
   },
   "plugins": [
     {
-      "name": "weather",
-      "source": "weather",
-      "description": "Weather forecasts with cloud cover, wind, and precipitation. Auto-selects ICON-D2 for Alps/Europe."
+      "name": "transcribe",
+      "source": "transcribe",
+      "description": "Turn audio or video, from a link or a file, into a text transcript on your own Mac (Apple Silicon). No API keys."
+    },
+    {
+      "name": "handoff",
+      "source": "handoff",
+      "description": "Write a short brief so that a new session can continue the current work."
+    },
+    {
+      "name": "publish-code",
+      "source": "publish-code",
+      "description": "Take a repo from private to public: license, portability audit, GitHub visibility."
     },
     {
       "name": "safe-commit",
@@ -26,11 +36,6 @@
       "description": "Archive temporary analysis files while preserving insights to task tracking."
     },
     {
-      "name": "skitour",
-      "source": "skitour",
-      "description": "Ski touring conditions for Austrian Alps - avalanche danger, snow depth, and weather."
-    },
-    {
       "name": "flights",
       "source": "flights",
       "description": "Real flight prices and schedules via flight-goat CLI (Google Flights) and Ryanair APIs. No API keys."
@@ -41,9 +46,14 @@
       "description": "Find files by content with macOS Spotlight (mdfind): PDFs, Office docs, plain text."
     },
     {
-      "name": "publish-code",
-      "source": "publish-code",
-      "description": "Take a repo from private to public: license, portability audit, GitHub visibility."
+      "name": "weather",
+      "source": "weather",
+      "description": "Weather forecasts with cloud cover, wind, and precipitation. Auto-selects ICON-D2 for Alps/Europe."
+    },
+    {
+      "name": "skitour",
+      "source": "skitour",
+      "description": "Ski touring conditions for Austrian Alps - avalanche danger, snow depth, and weather."
     }
   ]
 }

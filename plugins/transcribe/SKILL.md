@@ -31,7 +31,7 @@ Common options: `--model {parakeet|whisper|<hf-id>}`, `--format {txt|srt|vtt|jso
 
 ## Notes
 
-- First run fetches the engine package and model, then caches them (the default Parakeet model is ~600MB; whisper or custom models download separately). Transcription is on-device; only the source URL and, on first run, PyPI and Hugging Face are contacted.
+- First run fetches the engine package and model, then caches them (the default Parakeet model is about 2.5 GB; whisper or custom models download separately). Transcription is on-device; only the source URL and, on first run, PyPI and Hugging Face are contacted.
 - Failures exit with a clear message: no-audio video, private or view-only Drive link, malformed URL, missing ffmpeg. Relay the message instead of retrying blindly.
 - Parakeet ignores `--language` (it auto-detects); to force a language, use `--model whisper --language <code>`.
 - Scoring or analysis (e.g. against a hiring rubric) is out of scope. This only produces transcripts.
