@@ -63,7 +63,7 @@ Not mine, but I use it too: Jane Street's [socratic-tutor](https://github.com/ja
 
 ## The other skills
 
-The rest of `plugins/` is my own setup. Many of those skills expect my folders, machines and accounts, so read them as examples rather than installing them as they are.
+The other folders in `plugins/` are skills for my own setup. They aren't in the install list because they rely on my folders and accounts, but feel free to borrow ideas.
 
 ## License
 
