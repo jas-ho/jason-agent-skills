@@ -31,6 +31,8 @@ Replace `weather` with any skill from the tables. For other agents, copy the ski
 | [voice-brainstorm](plugins/voice-brainstorm) | Think out loud with Claude from your phone, for example on a walk, and get a written note at the end. | [Claude Code](https://code.claude.com/) with a claude.ai login, the Claude app; spawn and park (optional) |
 | [handoff](plugins/handoff) | Write a short brief so that a new session can continue the current work. | nothing |
 
+To practise an interview out loud on your Mac, see [voice-prep-partner](https://github.com/jas-ho/voice-prep-partner).
+
 ### Research and writing
 
 | Skill | What it does | Needs |
